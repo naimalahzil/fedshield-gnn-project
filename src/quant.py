@@ -12,6 +12,9 @@ le gain serait nul). `to_plain_linear` remplace donc ces couches par de vrais `n
 que la quantification a bien eu lieu.
 
 La quantification dynamique s'execute uniquement sur CPU.
+
+Les activations etant quantifiees avec UNE echelle par tenseur, des entrees a queues lourdes
+la rendent inutilisable : voir `input_clip_value` et `ClippedInput` (ecretage des entrees).
 """
 from __future__ import annotations
 
@@ -97,6 +100,48 @@ def weight_only_int8(model):
             scale = w.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / 127.0
             lin.weight.copy_(torch.round(w / scale).clamp(-127, 127) * scale)
     return m.eval()
+
+
+# --------------------------------------------------------------------------------------
+# Ecretage des entrees
+# --------------------------------------------------------------------------------------
+def input_clip_value(g, q=0.999):
+    """Seuil c tel que |x| <= c pour une part q des valeurs d'entree des noeuds d'ENTRAINEMENT.
+
+    Les features d'Elliptic ont des queues tres lourdes : quelques valeurs extremes (plus de
+    1000 ecarts-types) obligent une echelle INT8 unique a couvrir un intervalle immense, ce qui
+    arrondit toutes les valeurs ordinaires a 0 ou a un seul niveau. Borner les entrees a
+    [-c, c] ramene le pas de quantification a 2c / 255."""
+    x = g["x"][g["train"]].abs().flatten()
+    if x.numel() > 10_000_000:                       # torch.quantile est limite en taille
+        x = x[:: x.numel() // 10_000_000 + 1]
+    return float(torch.quantile(x, q))
+
+
+class ClippedInput(nn.Module):
+    """Enveloppe un modele (FP32 ou quantifie) : borne les entrees a [-c, c] avant tout calcul.
+    Meme interface que le modele (x, edge_index) -> logits."""
+
+    def __init__(self, model, c):
+        super().__init__()
+        self.model = model
+        self.register_buffer("c", torch.tensor(float(c)))
+
+    def forward(self, x, edge_index):
+        x = torch.maximum(torch.minimum(x, self.c), -self.c)
+        return self.model(x, edge_index)
+
+
+def clip_report(g, c):
+    """Part des entrees modifiees par l'ecretage : par valeur, par transaction, et parmi les
+    illicites du test (si ces derniers sont touches plus que les autres, l'ecretage supprime
+    peut-etre du signal)."""
+    hit = g["x"].abs() > c
+    node = hit.any(1)
+    ill = (g["y"] == 1) & g["test"]
+    lic = (g["y"] == 0) & g["test"]
+    return dict(c=c, pas_int8=2 * c / 255.0, valeurs=float(hit.float().mean()), transactions=float(node.float().mean()),
+                illicites_test=float(node[ill].float().mean()), licites_test=float(node[lic].float().mean()))
 
 
 # --------------------------------------------------------------------------------------
