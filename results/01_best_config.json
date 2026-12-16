@@ -1,0 +1,18 @@
+{
+  "kind": "gcn",
+  "L": 3,
+  "feats": "all",
+  "h": 128,
+  "p": 0.3,
+  "residual": false,
+  "w_pos": 8.188784395680948,
+  "train_end": 29,
+  "val_end": 34,
+  "val_best": {
+    "L": 4,
+    "feats": "all",
+    "p": 0.1,
+    "residual": true,
+    "val_prauc": 0.93
+  }
+}
