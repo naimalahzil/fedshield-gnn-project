@@ -1,7 +1,12 @@
-torch
-torch_geometric
+# Versions de la dernière exécution complète (Google Colab, GPU T4, Python 3.13).
+# Sur Colab, torch est déjà installé (build CUDA) : ne pas le réinstaller.
+torch==2.14.1
+torch_geometric==2.8.1
+numpy==2.4.6
+pandas==2.2.3
+# Versions non relevées : compléter avec `pip show scikit-learn shap matplotlib scipy networkx` dans Colab.
 scikit-learn
 shap
-pandas
-numpy
 matplotlib
+scipy
+networkx

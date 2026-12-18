@@ -134,7 +134,9 @@ FedShield-GNN/
 │   ├── attacks.py
 │   ├── continual.py
 │   ├── calibration.py
-│   └── quant.py
+│   ├── explain.py
+│   ├── quant.py
+│   └── utils.py
 │
 ├── notebooks/
 │   ├── 00_data.ipynb
@@ -150,7 +152,8 @@ FedShield-GNN/
 │   └── .gitkeep
 │
 └── results/
-    └── .gitkeep
+    ├── 01_best_config.json
+    └── 00_* … 07_*      (métriques CSV/JSON et figures de chaque étape)
 ```
 
 **Organisation du développement :**
@@ -164,21 +167,20 @@ Les notebooks importent les modules de `src/` et enregistrent les résultats dan
 
 ## 7. Environnement technique
 
-Le projet repose principalement sur l'écosystème Python et les bibliothèques dédiées à l'apprentissage profond, aux graphes et à l'analyse des données.
+| Technologie       | Utilisation                          | Version utilisée |
+| ----------------- | ------------------------------------ | ---------------- |
+| Python            | Langage principal                    | 3.13             |
+| PyTorch           | Apprentissage profond                | 2.14.1           |
+| PyTorch Geometric | Construction et entraînement des GNN | 2.8.1            |
+| NumPy             | Calcul numérique                     | 2.4.6            |
+| Pandas            | Manipulation des données             | 2.2.3            |
+| Scikit-learn      | Random Forest et métriques           | version de Colab |
+| SHAP              | Explicabilité du Random Forest       | version de Colab |
+| Matplotlib        | Visualisation des résultats          | version de Colab |
+| Google Colab      | Environnement d'expérimentation      | GPU T4           |
+| Google Drive      | Données, checkpoints, copie des résultats | –           |
 
-| Technologie       | Utilisation                          |
-| ----------------- | ------------------------------------ |
-| Python            | Langage principal                    |
-| PyTorch           | Apprentissage profond                |
-| PyTorch Geometric | Construction et entraînement des GNN |
-| Scikit-learn      | Baselines et métriques               |
-| SHAP              | Explicabilité                        |
-| NumPy & Pandas    | Manipulation des données             |
-| Matplotlib        | Visualisation des résultats          |
-| Google Colab      | Environnement d'expérimentation      |
-| Google Drive      | Stockage des données et checkpoints  |
-
-Les versions exactes des bibliothèques seront renseignées dans `requirements.txt` et documentées après validation de l'environnement d'exécution.
+Les versions sont celles de la dernière exécution complète (décembre 2026). Les versions de scikit-learn, SHAP et Matplotlib n'ont pas été relevées : les afficher avec `pip show scikit-learn shap matplotlib` dans Colab et compléter ce tableau et `requirements.txt`.
 
 ## 8. Installation et exécution
 
@@ -203,25 +205,55 @@ Ordre recommandé :
 
 Chaque notebook contient les étapes nécessaires à son exécution, notamment l'installation des dépendances et le chargement des données.
 
-### Matériel requis
+### Matériel requis et temps d'exécution
 
-L'environnement Google Colab avec CPU constitue la configuration de référence du projet. L'utilisation d'un GPU reste facultative et dépend des besoins réels des expériences.
+Toutes les expériences rapportées ont été exécutées sur **Google Colab avec un GPU T4**. Le code tourne aussi sur CPU (la fiche le permet), mais plus lentement, surtout pour les étapes 01, 02 et 04. Les mesures de latence de l'étape 06 sont faites sur **CPU, 1 thread**, quel que soit l'appareil d'entraînement.
 
-Les temps d'exécution seront documentés après les premières expérimentations.
+Temps approximatifs sur GPU T4, estimés à partir des durées affichées dans les notebooks (mode complet, `QUICK = False`) :
 
+| Notebook | Durée approximative | Remarque |
+| -------- | ------------------- | -------- |
+| 00_data | 1–2 min | lecture des CSV, cache `.npz` sur Drive |
+| 01_gnn | ≈ 10–15 min | grille GCN/GAT, 3 graines, Random Forest |
+| 02_federated | ≈ 10 min | 3 répartitions, K et α, local seul |
+| 03_adversarial | ≈ 6–8 min | 4 modèles × 3 graines, FGSM, PGD, ablation ε |
+| 04_continual | ≈ 25 min | 9 méthodes × 5 graines |
+| 05_xai_calibration | ≈ 5–10 min | calibration, 80 explications, SHAP |
+| 06_quantization | ≈ 5–10 min | latence CPU 1 thread, 3 graines |
+| 07_synthese | < 1 min | aucun entraînement |
+
+Le GPU n'est pas strictement déterministe : relancer un notebook fait varier la troisième décimale des résultats. Les conclusions des notebooks donnent donc des valeurs arrondies, et les valeurs exactes sont dans `results/`.
+
+## 8 bis. Résultats principaux
+
+Test t35–49, classe illicite, moyenne ± écart-type sur 3 graines (5 pour l'étape 4). Tableau complet : `results/07_tableau_ablation.csv`.
+
+| Modèle | PR-AUC | F1 | Rappel sous FGSM (ε = 0,1) | Remarque |
+| ------ | ------ | -- | -------------------------- | -------- |
+| M0 Random Forest | 0,782 ± 0,002 | 0,785 ± 0,013 | – | meilleur détecteur, sans graphe |
+| M1 GCN centralisé | 0,511 ± 0,017 | 0,549 ± 0,010 | 0,315 ± 0,036 | modèle du pipeline |
+| M2 GCN fédéré (K = 5, non-IID) | 0,275 ± 0,055 | 0,325 ± 0,045 | 0,176 ± 0,028 | coût de la confidentialité |
+| M3 GCN fédéré + AT | 0,272 ± 0,073 | 0,323 ± 0,035 | 0,230 ± 0,057 | |
+| M3' GCN centralisé + AT | 0,500 ± 0,026 | 0,525 ± 0,020 | 0,379 ± 0,015 | base des étapes 5 et 6 |
+| M6 M3' en INT8 (entrées écrêtées) | 0,487 ± 0,035 | 0,485 ± 0,052 | 0,526 (transfert, 1 graine) | 216 → 69 Ko, latence ×0,93 |
+
+- **Graphe (T6) :** le Random Forest bat tous les GNN ; les 72 features agrégées encodent déjà le voisinage, et les GNN souffrent plus de la dérive temporelle.
+- **Fédéré (T10) :** −0,24 de PR-AUC par rapport au centralisé, mais +0,07 par rapport à un entraînement local isolé.
+- **Adversarial (T11) :** +0,06 de rappel sous attaque pour −0,01 de PR-AUC ; pas d'interaction avec le fédéré.
+- **Continu (T13) :** EWC (λ = 100) réduit l'oubli de 0,134 à 0,104, dans le bruit entre graines ; le replay fait mieux (0,031) mais conserve des données passées.
+- **Calibration (T9) :** Platt divise l'ECE sur l'illicite par 3,5 (0,069 → 0,020).
+- **Quantification (T12) :** ×3,15 en taille, aucun gain de latence ; possible seulement avec écrêtage des entrées.
 
 ## 9. Limites et considérations scientifiques
 
-L'interprétation des résultats tiendra compte de plusieurs limites méthodologiques :
-
-- **Déséquilibre des classes** : la faible proportion de transactions illicites nécessite une évaluation adaptée.
-- **Partitionnement fédéré** : la séparation des nœuds peut entraîner une perte de relations entre clients et appauvrir le graphe local.
-- **Hypothèses adversariales** : les perturbations sont limitées aux caractéristiques considérées comme contrôlables par l'attaquant.
-- **Anonymisation des variables** : les explications produites ne correspondent pas nécessairement à des indicateurs métier directement interprétables.
-- **Dérive temporelle** : les changements de distribution peuvent affecter les performances des modèles.
-- **Reproductibilité** : les risques potentiels de fuite d'information associés aux protocoles de partitionnement d'Elliptic seront pris en compte dans l'analyse.
-
-Ces limites seront discutées afin de distinguer les performances expérimentales des garanties réellement démontrées.
+- **Déséquilibre des classes** : la faible proportion de transactions illicites impose d'évaluer sur la classe illicite (PR-AUC, F1, rappel), pas sur l'exactitude.
+- **Choix du modèle du pipeline** : le GCN à 3 couches a été retenu en connaissant les résultats de test (la configuration la mieux classée sur la validation surajustait t30–34).
+- **Partitionnement fédéré** : la répartition aléatoire des nœuds coupe 63 à 87 % des arêtes selon K et appauvrit le graphe local (la répartition par périodes n'en coupe aucune, sans faire mieux) ; la simulation n'inclut ni réseau ni confidentialité différentielle.
+- **Hypothèses adversariales** : le fraudeur ne modifie que les 93 features locales de ses transactions, sans contrainte de réalisme ; pas d'attaque sur la structure du graphe ; robustesse empirique, non certifiée.
+- **Anonymisation des variables** : les explications désignent des colonnes, pas des indicateurs métier.
+- **Dérive temporelle** : la prévalence d'illicites passe de 16,8 % (validation) à 6,5 % (test), et la période D (après t43) contient très peu d'illicites ; les performances ne se transposent pas telles quelles à d'autres périodes.
+- **Reproductibilité** : 3 à 5 graines seulement, et GPU non déterministe ; un écart inférieur à l'écart-type n'est pas démontré. Les splits usuels d'Elliptic seraient affectés par une fuite d'information entre entraînement et test (*The Enemy of Reproducibility: What's Inside the Elliptic Bitcoin Dataset*, DFRWS USA 2026) : les résultats absolus sont à lire avec cette réserve.
+- **Quantification** : post-entraînement uniquement ; le seuil de décision doit être réajusté après quantification.
 
 ## 10. Références scientifiques
 
