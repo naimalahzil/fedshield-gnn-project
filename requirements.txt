@@ -4,9 +4,8 @@ torch==2.14.1
 torch_geometric==2.8.1
 numpy==2.4.6
 pandas==2.2.3
-# Versions non relevées : compléter avec `pip show scikit-learn shap matplotlib scipy networkx` dans Colab.
-scikit-learn
-shap
-matplotlib
-scipy
-networkx
+scikit-learn==1.6.1
+shap==0.54.1
+matplotlib==3.10.0
+scipy==1.16.3
+networkx==3.7
