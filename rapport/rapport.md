@@ -114,7 +114,7 @@ L'apprentissage continu (étape 4) utilise un autre découpage (section 4.4) qui
 
 ### 3.4 Limite sur le jeu lui-même
 
- D'après le résumé de *The Enemy of Reproducibility: What's Inside the Elliptic Bitcoin Dataset* (DFRWS USA 2026), les splits usuels d'Elliptic souffriraient d'une fuite d'information entre entraînement et test. Nos résultats absolus doivent être lus avec cette réserve; les comparaisons entre mécanismes, faites sur le même protocole, y sont moins sensibles.
+ D'après le résumé de *The Enemy of Reproducibility is Opacity: What's Inside the Elliptic Bitcoin Dataset (and Why It Is Wrong)* (Šafář et al., DFRWS USA 2026), les splits usuels d'Elliptic souffriraient d'une fuite d'information entre entraînement et test. Nos résultats absolus doivent être lus avec cette réserve; les comparaisons entre mécanismes, faites sur le même protocole, y sont moins sensibles.
 
 ---
 
@@ -397,7 +397,7 @@ Nous avons construit un pipeline unique de détection de fraude sur le graphe El
 9. J. Platt, *Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods*, 1999.
 10. R. Ying et al., *GNNExplainer: Generating Explanations for Graph Neural Networks*, NeurIPS 2019.
 11. S. Lundberg, S.-I. Lee, *A Unified Approach to Interpreting Model Predictions*, NeurIPS 2017.
-12. *The Enemy of Reproducibility: What's Inside the Elliptic Bitcoin Dataset*, DFRWS USA 2026.
+12. M. Šafář, J. Pluskal, V. Veselý, O. Ryšavý, *The Enemy of Reproducibility is Opacity: What's Inside the Elliptic Bitcoin Dataset (and Why It Is Wrong)*, DFRWS USA 2026.
 13. Elliptic Data Set, https://www.kaggle.com/datasets/ellipticco/elliptic-data-set
 
 ---
