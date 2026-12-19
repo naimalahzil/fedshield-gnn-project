@@ -1,0 +1,32 @@
+{
+  "model": {
+    "kind": "gcn",
+    "L": 3,
+    "feats": "all",
+    "h": 128,
+    "p": 0.3,
+    "residual": false
+  },
+  "fed": {
+    "mode": "dirichlet",
+    "K": 5,
+    "alpha": 0.5,
+    "rounds": 100,
+    "local_epochs": 3,
+    "lr": 0.001,
+    "patience": 10
+  },
+  "eps_train": 0.1,
+  "eps_list": [
+    0,
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.5
+  ],
+  "controlled_features": 93,
+  "train_end": 29,
+  "val_end": 34
+}

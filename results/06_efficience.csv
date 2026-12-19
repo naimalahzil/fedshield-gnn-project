@@ -1,0 +1,7 @@
+variante,taille_ko,taille,lat_graphe_ms,lat_graphe_iqr,lat_bloc_ms,lat_bloc_iqr,us_par_noeud,part_lineaire,gain_taille,gain_latence
+FP32,216.263,mesurée,2354.268,2338–2532,77.243,74–80,11.554,0.18,1.0,1.0
+FP32 (entrées écrêtées),216.634,mesurée,2527.751,2503–2841,47.365,45–50,12.405,0.162,0.998,0.931
+INT8 poids seuls (simulé),55.891,théorique,,,,,,,3.869,
+INT8 dynamique (par tenseur),60.362,mesurée,2383.121,2376–2728,61.021,59–63,11.695,0.194,3.583,0.988
+INT8 dynamique (par canal),68.214,mesurée,2424.356,2396–2805,59.748,58–62,11.898,0.196,3.17,0.971
+INT8 dynamique + entrées écrêtées,68.648,mesurée,2542.356,2529–3032,49.453,48–51,12.477,0.179,3.15,0.926

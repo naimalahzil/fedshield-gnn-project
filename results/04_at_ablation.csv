@@ -1,0 +1,5 @@
+label,AT,avg_final,forgetting,bwt,plasticity
+EWC (λ=100),False,0.658,0.115,-0.086,0.723
+EWC (λ=100),True,0.682,0.104,-0.075,0.738
+Naïf,False,0.686,0.098,-0.07,0.739
+Naïf,True,0.66,0.134,-0.103,0.738

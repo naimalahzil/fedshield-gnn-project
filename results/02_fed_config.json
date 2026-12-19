@@ -1,0 +1,19 @@
+{
+  "model": {
+    "kind": "gcn",
+    "L": 3,
+    "feats": "all",
+    "h": 128,
+    "p": 0.3,
+    "residual": false
+  },
+  "mode": "dirichlet",
+  "K": 5,
+  "alpha": 0.5,
+  "rounds": 100,
+  "local_epochs": 3,
+  "lr": 0.001,
+  "patience": 10,
+  "train_end": 29,
+  "val_end": 34
+}

@@ -1,0 +1,33 @@
+{
+  "model": "central_at",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "variant": "INT8 dynamique + entr\u00e9es \u00e9cr\u00eat\u00e9es",
+  "cfg": {
+    "kind": "gcn",
+    "L": 3,
+    "feats": "all",
+    "h": 128,
+    "p": 0.3,
+    "residual": false
+  },
+  "per_channel": true,
+  "engine": "fbgemm",
+  "threads": 1,
+  "n_runs": 15,
+  "clip_q": 0.999,
+  "clip_c": 13.529510498046875,
+  "t_step": 42,
+  "eps_list": [
+    0,
+    0.01,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "thr_fp32_seed0": 0.908847987651825,
+  "torch": "2.14.1+cu130"
+}

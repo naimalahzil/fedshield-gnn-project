@@ -1,0 +1,4 @@
+,SHAP (RF),Gradient × entrée (GNN),GNNExplainer (GNN)
+SHAP (RF),1.0,0.44,0.31
+Gradient × entrée (GNN),0.44,1.0,0.81
+GNNExplainer (GNN),0.31,0.81,1.0

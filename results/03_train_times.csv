@@ -1,0 +1,13 @@
+model,seed,train_s
+Centralisé,0,11.8
+Centralisé + AT,0,24.7
+Fédéré,0,4.4
+Fédéré + AT,0,10.4
+Centralisé,1,9.2
+Centralisé + AT,1,25.2
+Fédéré,1,18.8
+Fédéré + AT,1,46.3
+Centralisé,2,9.7
+Centralisé + AT,2,26.1
+Fédéré,2,18.7
+Fédéré + AT,2,46.4

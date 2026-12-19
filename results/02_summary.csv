@@ -1,0 +1,9 @@
+,test_prauc,test_prauc,test_f1,test_f1,test_precision,test_precision,test_recall,test_recall,arêtes perdues
+,mean,std,mean,std,mean,std,mean,std,
+label,,,,,,,,,
+Centralisé,0.511,0.017,0.546,0.014,0.607,0.083,0.503,0.041,0.0
+Fédéré dirichlet (K=5),0.275,0.054,0.325,0.046,0.367,0.035,0.303,0.084,0.778
+Fédéré iid (K=5),0.281,0.047,0.319,0.055,0.378,0.023,0.279,0.075,0.8
+Fédéré temporal (K=5),0.299,0.031,0.339,0.067,0.302,0.057,0.474,0.232,0.0
+Local seul dirichlet (K=5),0.199,0.016,0.245,0.015,0.256,0.032,0.333,0.024,
+Local seul iid (K=5),0.217,0.026,0.27,0.01,0.32,0.062,0.261,0.017,

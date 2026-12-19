@@ -1,0 +1,6 @@
+variante,Δ PR-AUC,Δ F1,Δ rappel
+FP32 (entrées écrêtées),-0.001 ± 0.0264,-0.013 ± 0.0274,0.0222 ± 0.0094
+INT8 poids seuls (simulé),0.0002 ± 0.0005,-0.0006 ± 0.0033,0.0 ± 0.004
+INT8 dynamique (par tenseur),-0.423 ± 0.0264,-0.476 ± 0.0349,-0.4097 ± 0.0351
+INT8 dynamique (par canal),-0.4231 ± 0.0267,-0.4786 ± 0.034,-0.4115 ± 0.0349
+INT8 dynamique + entrées écrêtées,-0.0221 ± 0.0206,-0.041 ± 0.0451,0.1086 ± 0.022
