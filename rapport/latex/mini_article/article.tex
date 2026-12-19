@@ -1,0 +1,254 @@
+% Mini-article -- FedShield-GNN
+% Structure : « Guide méthodologique de rédaction d'un mini-article scientifique » (ENSA Fès, 2026/2027)
+% Compilation : pdflatex article && bibtex article && pdflatex article && pdflatex article
+\documentclass[a4paper,conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{icomma}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Coût et apport de cinq mécanismes de déploiement pour un GCN de détection de fraude sur le graphe Bitcoin Elliptic}
+
+% À compléter par l'équipe (ne pas ajouter l'encadrant sans son accord)
+\author{
+\IEEEauthorblockN{Prénom NOM, Prénom NOM, Prénom NOM}
+\IEEEauthorblockA{École Nationale des Sciences Appliquées de Fès, Université Sidi Mohamed Ben Abdellah, Fès, Maroc\\
+\{prenom.nom\}@usmba.ac.ma}
+}
+
+\maketitle
+
+\begin{abstract}
+Les réseaux de neurones sur graphes (GNN) sont étudiés pour détecter les transactions illicites, mais un détecteur déployé doit aussi respecter la confidentialité entre banques, résister à un fraudeur adaptatif, rester stable dans le temps, fournir des scores fiables et rester léger. Nous mesurons ce que coûte et ce qu'apporte chacune de ces contraintes. Sur le graphe Bitcoin Elliptic, avec un découpage temporel et plusieurs graines, nous ajoutons successivement à un réseau convolutif sur graphe (GCN) l'apprentissage fédéré, l'entraînement adversarial, l'apprentissage continu avec EWC, la calibration de Platt et la quantification INT8, et nous comparons chaque étape au modèle précédent et à une forêt aléatoire. La forêt aléatoire reste le meilleur détecteur (PR-AUC 0,782 contre 0,511). La fédération est l'étape la plus coûteuse (PR-AUC 0,275), mais reste préférable à l'entraînement isolé (0,199). L'entraînement adversarial fait passer le rappel sous attaque de 0,134 à 0,304 pour une perte de PR-AUC de 0,011. Platt divise l'erreur de calibration de la classe illicite par 3,5, et l'INT8 divise la taille par 3,15 sans accélérer le modèle. Ces conclusions portent sur un seul jeu de données, dont les découpages sont discutés.
+\end{abstract}
+
+\begin{IEEEkeywords}
+réseaux de neurones sur graphes, détection de fraude, apprentissage fédéré, robustesse adversariale, calibration, quantification
+\end{IEEEkeywords}
+
+% ======================================================
+\section{Introduction}
+Chaque transaction Bitcoin dépense les sorties de transactions précédentes, ce qui forme un graphe public. Une transaction illicite est souvent suspecte par ses relations plus que par elle-même, ce qui motive l'usage des GNN~\cite{motie2024}. Le jeu Elliptic~\cite{weber2019,ellipticdata} est la référence publique de ce problème.
+
+Un détecteur réel doit toutefois satisfaire cinq contraintes en plus de la performance : confidentialité entre banques, robustesse à un fraudeur qui modifie ses transactions, stabilité face à l'évolution des fraudes, scores interprétables comme des probabilités, et faible coût de déploiement. Chaque contrainte a une réponse connue, mais ces réponses sont presque toujours évaluées séparément, sur des protocoles différents. On ne sait donc pas ce que chacune coûte au même détecteur.
+
+Notre question est : \emph{dans les mêmes conditions de données et d'évaluation, que gagne-t-on et que perd-on en détection lorsqu'on ajoute chacun de ces mécanismes à un même GCN ?} Nos contributions sont les suivantes :
+\begin{enumerate}
+  \item une comparaison reproductible, sur un même découpage temporel et plusieurs graines, de sept modèles (M0 à M6) qui ajoutent un mécanisme à la fois ;
+  \item une analyse du coût de chaque mécanisme et de deux pièges de mise en œuvre : la calibration par température avec une perte pondérée, et la quantification INT8 sans écrêtage des entrées.
+\end{enumerate}
+
+% ======================================================
+\section{État de l'art}
+\textbf{Détection de fraude sur graphe.} Weber et al.~\cite{weber2019} publient Elliptic et observent qu'une forêt aléatoire bat le GCN~\cite{kipf2017}, et que tous les modèles s'effondrent après la fermeture d'un marché noir. La revue de Motie et Raahemi~\cite{motie2024} propose une taxonomie des GNN appliqués à la fraude financière ; Elliptic2~\cite{bellei2024} étend le problème à la classification de sous-graphes. Šafář et al.~\cite{safar2026} montrent que les découpages usuels d'Elliptic ne sont pas correctement isolés, ce qui fragilise les comparaisons de scores absolus.
+
+\textbf{Mécanismes de déploiement.} FedAvg~\cite{mcmahan2017} moyenne des modèles locaux ; sur graphe, la partition entre clients coupe des arêtes et crée une hétérogénéité propre aux données relationnelles~\cite{fu2022}. L'entraînement adversarial s'appuie sur FGSM~\cite{goodfellow2015}, PGD~\cite{madry2018} servant de contrôle. EWC~\cite{kirkpatrick2017} limite l'oubli, et CGLB~\cite{zhang2022cglb} fixe des métriques communes d'oubli pour les graphes. Hsu et al.~\cite{hsu2022} montrent que les méthodes de calibration conçues pour les réseaux classiques se transposent mal aux GNN.
+
+Le tableau~\ref{tab:sota} résume les travaux les plus proches ; leurs scores ne sont pas comparables entre eux, les données et les découpages différant.
+
+\begin{table}[t]
+\caption{Travaux de référence et place de notre étude}
+\label{tab:sota}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{1.45cm}p{2.0cm}p{1.75cm}p{2.0cm}@{}}
+\toprule
+Travaux & Approche & Évaluation & Limite pour notre question \\
+\midrule
+\cite{weber2019} & RF, GCN & Elliptic, F1 & performance seule \\
+\cite{motie2024} & revue GNN et fraude & littérature & pas d'expérience \\
+\cite{fu2022} & revue fédéré sur graphe & jeux variés & ni fraude, ni attaque \\
+\cite{zhang2022cglb} & continu sur graphe & oubli & pas de finance \\
+\cite{hsu2022} & calibration des GNN & citations & sans perte pondérée \\
+Notre étude & GCN + 5 mécanismes & Elliptic, même split & un seul jeu \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Positionnement.} Ces travaux évaluent chacun un mécanisme, sur leurs propres données et métriques. Notre étude ne propose pas de nouvelle méthode : elle mesure, sur un même protocole, ce que chacun coûte au même GCN sur Elliptic.
+
+% ======================================================
+\section{Méthodologie}
+\subsection{Formulation}
+Chaque nœud est une transaction ; la tâche est une classification binaire (illicite ou licite) des nœuds étiquetés. Notre hypothèse est que chaque mécanisme apporte la propriété visée (confidentialité, robustesse, stabilité, fiabilité, légèreté) au prix d'une baisse de PR-AUC mesurable.
+
+\subsection{Données et prévention des fuites}
+Elliptic compte 203\,769 transactions, 234\,355 arêtes, 165 variables (93 locales, 72 agrégées sur les voisins) et 49 pas de temps ; 23\,\% des nœuds sont étiquetés, dont 9,8\,\% d'illicites. Nous découpons dans le temps : entraînement $t$1--29 (26\,381 nœuds étiquetés), validation $t$30--34 (3\,513) et test $t$35--49 (16\,670, 6,5\,\% d'illicites). Les variables sont standardisées avec les statistiques de l'entraînement seul. Les nœuds non étiquetés restent dans le graphe mais pas dans la perte.
+
+\subsection{Modèles}
+\textbf{Baseline.} Forêt aléatoire de 200 arbres (M0). \textbf{GCN} (M1) : trois couches de 128 unités, ReLU, dropout 0,3, tête linéaire, soit 54\,530 paramètres. Chaque modèle suivant reprend le précédent (Fig.~\ref{fig:pipeline}) :
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.8cm, text width=1.15cm, fill=blue!5},
+  arr/.style={-{Latex[length=1.5mm]}, thick}]
+\node[box, fill=gray!10] (m0) {RF\\M0};
+\node[box, right=0.28cm of m0] (m1) {GCN\\M1};
+\node[box, right=0.28cm of m1] (m2) {Fédéré\\M2};
+\node[box, right=0.28cm of m2] (m3) {AT\\M3};
+\node[box, right=0.28cm of m3] (m4) {EWC\\M4};
+\node[box, below=0.45cm of m1] (m3b) {GCN + AT\\M3'};
+\node[box, right=0.28cm of m3b] (m5) {Platt\\M5};
+\node[box, right=0.28cm of m5] (m6) {INT8\\M6};
+\draw[arr] (m1)--(m2); \draw[arr] (m2)--(m3); \draw[arr] (m3)--(m4);
+\draw[arr] (m1)--(m3b); \draw[arr] (m3b)--(m5); \draw[arr] (m5)--(m6);
+\end{tikzpicture}
+\caption{Enchaînement des modèles : chaque flèche ajoute un mécanisme. M5 et M6 partent du modèle centralisé durci M3'. M0 est la baseline sans graphe.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{M2, fédéré} : FedAvg~\cite{mcmahan2017} avec $K=5$ banques ; à chaque tour, le serveur calcule
+  \begin{equation}
+  w^{t+1}=\textstyle\sum_{k=1}^{K}\frac{n_k}{n}\,w_k^{t+1},
+  \label{eq:fedavg}
+  \end{equation}
+  où $w_k^{t+1}$ sont les poids de la banque $k$ après 3 époques locales et $n_k$ son nombre de nœuds étiquetés. Les nœuds sont répartis selon une loi de Dirichlet ($\alpha=0,5$) sur la part d'illicites ; chaque banque ne voit que son sous-graphe.
+  \item \textbf{M3, robuste} : entraînement adversarial (AT) avec FGSM, $\varepsilon=0,1$ écart-type, sur les 93 variables locales, que le fraudeur contrôle. M3' applique l'AT en centralisé.
+  \item \textbf{M4, continu} : quatre périodes A--D apprises successivement ; EWC~\cite{kirkpatrick2017} minimise
+  \begin{equation}
+  \mathcal L(\theta)+\tfrac{\lambda}{2}\textstyle\sum_i F_i(\theta_i-\theta_i^{*})^2,
+  \label{eq:ewc}
+  \end{equation}
+  avec $F$ la diagonale de la matrice de Fisher (300 nœuds), $\theta^*$ les poids des périodes passées et $\lambda=100$ choisi sur la validation.
+  \item \textbf{M5, fiable} : M3' calibré par Platt, $\hat p=\sigma(az+b)$, ajusté sur la validation.
+  \item \textbf{M6, léger} : M5 quantifié en INT8 dynamique par canal, entrées écrêtées à $\pm13,5$ écarts-types.
+\end{itemize}
+
+\subsection{Stratégie d'évaluation}
+Toutes les étapes minimisent l'entropie croisée pondérée
+\begin{equation}
+\mathcal L = -\frac{1}{|\mathcal V_\ell|}\sum_{v\in\mathcal V_\ell} w_{y_v}\log p_\theta(y_v\mid X,A),\quad w_1=8,19,\ w_0=1,
+\label{eq:loss}
+\end{equation}
+où $w_1$ est le rapport licites/illicites de l'entraînement. Les métriques portent sur la classe illicite : PR-AUC (principale, adaptée aux classes rares), F1, rappel sous attaque FGSM, et erreur de calibration attendue (ECE) sur la probabilité d'illicite. Le seuil est choisi sur la validation (F1 maximal), puis fixé pour le test.
+
+% ======================================================
+\section{Protocole expérimental et résultats}
+\subsection{Protocole}
+Adam (taux $10^{-3}$, \emph{weight decay} $5\cdot10^{-4}$), graphe complet, 150 époques au plus avec arrêt anticipé sur la PR-AUC de validation ; 3 graines (5 pour M4). Fédération : 3 époques locales, 100 tours au plus. Calcul sur Google Colab (GPU T4), latences sur CPU à un fil. PyTorch 2.14.1, PyTorch Geometric 2.8.1. M4 utilise un autre découpage (périodes A--D) et n'est pas comparable aux autres lignes.
+
+\subsection{Résultats quantitatifs}
+Le tableau~\ref{tab:ablation} donne les résultats sur le test.
+
+\begin{table}[t]
+\caption{Résultats sur le test ($t$35--49, classe illicite, moyenne $\pm$ écart-type sur 3 graines)}
+\label{tab:ablation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Id & Modèle & PR-AUC & Rappel $\varepsilon=0,2$ & ECE \\
+\midrule
+M0 & Forêt aléatoire & \textbf{0,782}$\pm$0,002 & -- & -- \\
+M1 & GCN & 0,511$\pm$0,017 & 0,134$\pm$0,024 & -- \\
+M2 & + fédéré & 0,275$\pm$0,055 & 0,082$\pm$0,024 & -- \\
+M3 & + AT & 0,272$\pm$0,073 & 0,176$\pm$0,044 & -- \\
+M3' & GCN + AT & 0,500$\pm$0,026 & \textbf{0,304}$\pm$0,021 & 0,069 \\
+M4 & + EWC & 0,682$\pm$0,024$^{a}$ & -- & -- \\
+M5 & M3' + Platt & 0,500$\pm$0,026 & 0,304$\pm$0,021 & \textbf{0,020} \\
+M6 & M5 en INT8 & 0,487$\pm$0,035 & --$^{b}$ & -- \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\scriptsize $^{a}$ Périodes A--D, 5 graines, non comparable. $^{b}$ Modèle sans gradient : attaque seulement transférée. Taille : 216 Ko en FP32, 69 Ko pour M6.
+\end{table}
+
+\textbf{Graphe.} La forêt aléatoire bat nettement le GCN (0,782 contre 0,511), comme dans~\cite{weber2019}. Retirer ses 72 variables agrégées ne lui coûte que 0,011, et un GAT sur les seules variables locales atteint 0,636 : l'information de voisinage est déjà dans les variables.
+
+\begin{table}[t]
+\caption{Coût de la fédération ($K=5$, 3 graines)}
+\label{tab:fed}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Méthode & PR-AUC & Arêtes perdues \\
+\midrule
+Centralisé (M1) & \textbf{0,511}$\pm$0,017 & 0\,\% \\
+Fédéré, partition aléatoire & 0,281$\pm$0,047 & 80\,\% \\
+Fédéré, Dirichlet $\alpha=0,5$ (M2) & 0,275$\pm$0,054 & 78\,\% \\
+Fédéré, partition temporelle & 0,299$\pm$0,031 & 0\,\% \\
+Banque seule, Dirichlet & 0,199$\pm$0,016 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Confidentialité.} Le tableau~\ref{tab:fed} détaille l'étape fédérée. La fédération~\eqref{eq:fedavg} fait perdre 0,236 de PR-AUC (M1 $\rightarrow$ M2), mais une banque qui apprend seule obtient 0,199 : la collaboration reste utile. Une partition temporelle, qui ne coupe aucune arête, ne fait pas mieux (0,299) qu'une partition aléatoire qui en coupe 80\,\% (0,281) : les arêtes perdues n'expliquent pas la perte.
+
+\textbf{Robustesse.} La figure~\ref{fig:robust} montre le rappel sous attaque FGSM. Sans défense, à $\varepsilon=0,2$, le GCN ne détecte plus que 13,4\,\% des fraudes ; avec l'AT, 30,4\,\%, pour une perte de PR-AUC sans attaque de 0,011 et un temps d'entraînement multiplié par 2,5. L'effet est le même en fédéré (0,082 $\rightarrow$ 0,176). PGD à 10 pas ne fait pas mieux que FGSM (écart de rappel $\le$ 0,013), ce qui écarte un masquage de gradient.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{03_robustesse.png}
+\caption{Rappel (gauche) et PR-AUC (droite) de la classe illicite en fonction de l'amplitude de l'attaque FGSM $\varepsilon$ (écarts-types, échelle logarithmique), pour les GCN centralisé et fédéré, avec et sans AT.}
+\label{fig:robust}
+\end{figure}
+
+\subsection{Analyses complémentaires}
+\textbf{Stabilité.} Sur les périodes A--D, le fine-tuning naïf oublie (oubli 0,134 ; la PR-AUC sur C chute de 0,81 à 0,55 après D). EWC~\eqref{eq:ewc} réduit l'oubli à 0,104, un écart inférieur à l'écart-type du naïf (0,079) ; le rejeu de 20\,\% des données passées le réduit à 0,031.
+
+\textbf{Calibration.} Le modèle M3' surestime l'illicite (probabilité moyenne 0,116 pour une prévalence de 0,065), effet de la pondération~\eqref{eq:loss}. Le \emph{temperature scaling}~\cite{guo2017} dégrade l'ECE illicite (0,069 $\rightarrow$ 0,079), alors que Platt~\cite{platt1999}, qui ajoute un décalage, la ramène à 0,020. La figure~\ref{fig:fiab} montre que la courbe de Platt suit la diagonale, contrairement au modèle brut. Avec cette probabilité, un seuil choisi par coût réduit de 20\,\% le coût des erreurs quand une fraude manquée vaut 10 fausses alertes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{05_fiabilite.png}
+\caption{Gauche : diagramme de fiabilité (fréquence observée d'illicites selon la probabilité prédite) du modèle brut, corrigé du prior, calibré par Platt et oracle. Droite : probabilités prédites pour les illicites du test.}
+\label{fig:fiab}
+\end{figure}
+
+\textbf{Quantification.} Sans écrêtage, l'INT8 dynamique fait tomber la PR-AUC à 0,09 : une entrée atteint 1\,799 écarts-types et fixe un pas de quantification qui efface presque toutes les autres. Avec écrêtage, la perte n'est que de 0,022. La taille est divisée par 3,15, mais la latence ne baisse pas (2\,542 contre 2\,354 ms) : seuls 18\,\% du temps sont passés dans les couches linéaires.
+
+% ======================================================
+\section{Discussion et limites}
+\begin{table}[t]
+\caption{Bénéfice et coût mesurés de chaque mécanisme}
+\label{tab:cout}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{1.5cm}p{3.1cm}p{2.9cm}@{}}
+\toprule
+Mécanisme & Bénéfice & Coût \\
+\midrule
+Fédération & collaboration sans partage ; +0,076 de PR-AUC face à la banque seule & $-0,236$ de PR-AUC \\
+AT & rappel $\times2,3$ à $\varepsilon=0,2$ & $-0,011$ de PR-AUC ; entraînement $\times2,5$ \\
+EWC & oubli 0,134 $\rightarrow$ 0,104 (non démontré) & aucun mesuré à $\lambda=100$ \\
+Platt & ECE illicite $\div3,5$ & aucun (classement inchangé) \\
+INT8 & taille $\div3,15$ & latence inchangée ; $-0,022$ de PR-AUC ; seuil à réajuster \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interprétation.} Le tableau~\ref{tab:cout} résume les mesures. Les résultats confirment l'hypothèse pour trois mécanismes et la nuancent pour deux. La confidentialité est la contrainte la plus chère, et son coût vient de l'optimisation fédérée plutôt que des arêtes coupées. La robustesse est presque gratuite : c'est le mécanisme dont l'adoption est la mieux justifiée. EWC va dans le sens attendu sans que l'écart soit démontré avec 5 graines. La quantification n'apporte que de la mémoire, pas de vitesse.
+
+\textbf{Analyse des erreurs.} Au seuil F1-max de la validation, M5 détecte 493 fraudes du test et en manque 590. Les faux positifs sont presque aussi confiants que les vrais (probabilité calibrée moyenne 0,69 contre 0,75). Les variables agrégées portent 68\,\% de l'importance du GCN par gradient × entrée, contre 26\,\% par SHAP~\cite{lundberg2017} pour la forêt aléatoire, ce qui est cohérent avec la plus forte sensibilité du GCN à la dérive de ces variables.
+
+\textbf{Compromis.} Pour une banque sans contrainte de confidentialité et peu exposée aux attaques, la forêt aléatoire reste préférable. Le GCN centralisé avec AT et Platt n'est justifié que si la robustesse ou des probabilités fiables sont exigées.
+
+\textbf{Limites.} (i) Le GCN du pipeline a été choisi en connaissant le test ; le meilleur modèle en validation (4 couches résiduelles) n'obtient que 0,40 au test. (ii) Les découpages d'Elliptic pourraient présenter une fuite~\cite{safar2026}. (iii) La fédération est simulée et sans confidentialité différentielle. (iv) Le modèle de menace est hypothétique, les variables étant anonymisées. (v) Avec 3 à 5 graines et un GPU non déterministe, un écart inférieur à l'écart-type n'est pas démontré.
+
+% ======================================================
+\section{Conclusion et perspectives}
+Sur Elliptic, ajouter un à un cinq mécanismes de déploiement à un même GCN montre des coûts très inégaux : la fédération divise presque par deux la PR-AUC (0,511 $\rightarrow$ 0,275), alors que l'entraînement adversarial fait plus que doubler le rappel sous attaque pour une perte de 0,011. Ce protocole ne permet pas de conclure au-delà de ce jeu de données. Deux pistes concrètes en découlent : ajouter une confidentialité différentielle à FedAvg pour tracer la courbe confidentialité/performance, et répéter l'étude sur Elliptic2~\cite{bellei2024} ou sur des découpages corrigés~\cite{safar2026}. Code et résultats : \url{https://github.com/naimalahzil/fraud-graph-fedgnn}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
