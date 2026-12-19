@@ -1,5 +1,0 @@
-effet (avec − sans),Δ PR-AUC sans attaque,Δ rappel sous FGSM ε=0.1
-"Fédéré, sans AT",-0.2415 ± 0.0391,-0.1376 ± 0.0293
-"Fédéré, avec AT",-0.2287 ± 0.0600,-0.1576 ± 0.0713
-"AT, centralisé",-0.0106 ± 0.0117,0.0803 ± 0.0061
-"AT, fédéré",0.0022 ± 0.0203,0.0603 ± 0.0485
