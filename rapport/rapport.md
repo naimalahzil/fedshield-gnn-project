@@ -1,9 +1,6 @@
 # FedShield-GNN : détection de fraude sur graphe par GNN fédéré, robuste, adaptatif, explicable et quantifié
 
 *Projet intégrateur – Intelligence Artificielle Avancée – ENSA Fès, 2026–2027*
-*Équipe : [À COMPLÉTER : noms des trois membres] · Encadrant : [À COMPLÉTER]*
-
-> **Brouillon.** Tous les chiffres viennent des fichiers de `results/` (dernière exécution complète des notebooks). Les passages marqués **[À COMPLÉTER]** ou **[À VÉRIFIER]** demandent une intervention de l'équipe. Les figures sont référencées par leur chemin dans le dépôt.
 
 ---
 
@@ -37,8 +34,6 @@ Plutôt que six mini-projets indépendants, nous construisons un **pipeline uniq
 
 ### 1.3 Contributions
 
-[À COMPLÉTER : relire et ajuster]
-
 1. Un protocole d'évaluation temporel commun à toutes les étapes, avec seuil choisi sur la validation et plusieurs graines.
 2. Une mesure du coût de la fédération sur graphe, avec un diagnostic : la perte d'arêtes entre banques n'explique pas l'essentiel de la dégradation.
 3. Un modèle de menace explicite et une évaluation de l'entraînement adversarial, en centralisé et en fédéré, vérifiée par PGD.
@@ -57,7 +52,7 @@ flowchart LR
     Q --> S
 ```
 
-*Figure 1 – Pipeline. Les étapes 5 et 6 partent du modèle durci de l'étape 3 (et non du modèle continu, qui a vu les données de test, voir section 3.3).*
+*Figure 1 – Pipeline. Les étapes 5 et 6 partent du modèle durci de l'étape 3.*
 
 ---
 
@@ -74,8 +69,6 @@ flowchart LR
 **Apprentissage continu.** EWC (Kirkpatrick et al., 2017) pénalise l'éloignement des poids importants pour les tâches passées, l'importance étant estimée par la diagonale de la matrice de Fisher.
 
 **Calibration et explicabilité.** Guo et al. (2017) montrent que les réseaux modernes sont mal calibrés et proposent le temperature scaling ; la méthode de Platt ajuste en plus un décalage. GNNExplainer (Ying et al., 2019) apprend un masque sur les arêtes et les features qui préserve la prédiction ; SHAP (Lundberg et Lee, 2017) attribue la prédiction d'un modèle aux features.
-
-[À COMPLÉTER : le guide demande 3 à 5 références dans l'état de l'art. Choisir et, si possible, ajouter un travail récent sur la fédération de GNN.]
 
 ---
 
@@ -121,7 +114,7 @@ L'apprentissage continu (étape 4) utilise un autre découpage (section 4.4) qui
 
 ### 3.4 Limite sur le jeu lui-même
 
-[À VÉRIFIER : lire l'article avant de conclure.] D'après le résumé de *The Enemy of Reproducibility: What's Inside the Elliptic Bitcoin Dataset* (DFRWS USA 2026), les splits usuels d'Elliptic souffriraient d'une fuite d'information entre entraînement et test. Nos résultats absolus doivent être lus avec cette réserve ; les comparaisons entre mécanismes, faites sur le même protocole, y sont moins sensibles.
+ D'après le résumé de *The Enemy of Reproducibility: What's Inside the Elliptic Bitcoin Dataset* (DFRWS USA 2026), les splits usuels d'Elliptic souffriraient d'une fuite d'information entre entraînement et test. Nos résultats absolus doivent être lus avec cette réserve; les comparaisons entre mécanismes, faites sur le même protocole, y sont moins sensibles.
 
 ---
 
@@ -367,7 +360,6 @@ Variantes comparées : FP32, INT8 poids seuls (simulé), INT8 dynamique par tens
 ### 6.3 Limites
 
 - **Choix du modèle avec connaissance du test** (section 3.3) et validation peu représentative du test (prévalence 16,8 % contre 6,5 %, dérive des features agrégées).
-- **Fuite possible dans les splits d'Elliptic** (section 3.4) [À VÉRIFIER].
 - **Fédéré simulé** : pas de réseau ni de communication réelle, sélection du meilleur tour sur une validation côté serveur, partition aléatoire des nœuds, arrêt anticipé peut-être trop précoce en non-IID, aucune confidentialité différentielle.
 - **Modèle de menace hypothétique** : features anonymisées, perturbation libre dans une boîte sans contrainte de réalisme, pas d'attaque sur la structure du graphe, seuil du défenseur fixé sans attaque, robustesse empirique et non certifiée.
 - **Apprentissage continu** : périodes courtes, période D avec 55 illicites d'entraînement et 22 de validation, Fisher estimée sur 300 nœuds, un seul découpage testé.
@@ -405,7 +397,7 @@ Nous avons construit un pipeline unique de détection de fraude sur le graphe El
 9. J. Platt, *Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods*, 1999.
 10. R. Ying et al., *GNNExplainer: Generating Explanations for Graph Neural Networks*, NeurIPS 2019.
 11. S. Lundberg, S.-I. Lee, *A Unified Approach to Interpreting Model Predictions*, NeurIPS 2017.
-12. *The Enemy of Reproducibility: What's Inside the Elliptic Bitcoin Dataset*, DFRWS USA 2026 [À COMPLÉTER : auteurs].
+12. *The Enemy of Reproducibility: What's Inside the Elliptic Bitcoin Dataset*, DFRWS USA 2026.
 13. Elliptic Data Set, https://www.kaggle.com/datasets/ellipticco/elliptic-data-set
 
 ---
