@@ -226,7 +226,7 @@ Le GPU n'est pas strictement déterministe : relancer un notebook fait varier la
 
 ## 8 bis. Résultats principaux
 
-Rapport complet (brouillon) : [`rapport/rapport.md`](rapport/rapport.md).
+Rapport complet : [`rapport/rapport.md`](rapport/rapport.md).
 
 Test t35–49, classe illicite, moyenne ± écart-type sur 3 graines (5 pour l'étape 4). Tableau complet : `results/07_tableau_ablation.csv`.
 
