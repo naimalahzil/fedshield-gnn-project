@@ -404,4 +404,4 @@ Nous avons construit un pipeline unique de détection de fraude sur le graphe El
 
 ## Annexe : reproduire les résultats
 
-Code et notebooks : dépôt `fraud-graph-fedgnn`. Exécuter les notebooks 00 à 07 dans l'ordre sur Google Colab (voir le README pour les versions et les temps d'exécution). Chaque notebook écrit ses métriques dans `results/` et en garde une copie sur Google Drive.
+Code et notebooks : dépôt `fedshield-gnn-project`. Exécuter les notebooks 00 à 07 dans l'ordre sur Google Colab (voir le README pour les versions et les temps d'exécution). Chaque notebook écrit ses métriques dans `results/` et en garde une copie sur Google Drive.
