@@ -45,26 +45,42 @@
 \begin{document}
 
 % ================= PAGE DE TITRE =================
-\begin{titlepage}
-\centering
-{\large École Nationale des Sciences Appliquées de Fès\\Université Sidi Mohamed Ben Abdellah\par}
-\vspace{0.6cm}
-{\large Filière Ingénierie en Intelligence Artificielle -- Module IA avancée\par}
-\vspace{3cm}
-{\LARGE\bfseries Détection de fraude sur le graphe Bitcoin Elliptic : coût et apport de cinq mécanismes ajoutés à un GCN\par}
-\vspace{0.8cm}
-{\large Rapport de projet intégrateur -- FedShield-GNN\par}
-\vspace{2.5cm}
-{\large Réalisé par\par}
-\vspace{4pt}
-{\large\begin{tabular}{c}\membres\end{tabular}\par}
+% À placer dans le préambule : \usepackage{xcolor} et
+\definecolor{navy}{HTML}{14213D}
 
-\vspace{1.2cm}
-{\large Encadré par : \encadrant\par}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\IfFileExists{ensaf.png}{\includegraphics[width=\textwidth]{ensaf.png}\par}{}
+\vspace{1.5cm}
+
+{\Large\bfseries Rapport de projet -- Projet intégrateur\par}
+\vspace{0.4cm}
+{\fontsize{26}{30}\selectfont\bfseries\color{navy} FedShield-GNN\par}
+\vspace{0.3cm}
+{\large Détection de fraude sur le graphe Bitcoin Elliptic :\\
+coût et apport de cinq mécanismes ajoutés à un GCN\par}
+\vspace{0.3cm}
+{\bfseries Module : IA avancée\par}
+\vspace{0.5cm}
+{\bfseries Filière : 3\textsuperscript{e} année Ingénierie Informatique\\
+Intelligence Artificielle et Confiance Numérique\par}
+
+\vspace{1.8cm}
+\IfFileExists{fedshield_logo.png}{\includegraphics[height=3.6cm]{fedshield_logo.png}\par}{}
+\vspace{1.8cm}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{r@{\hspace{0.4cm}}l}
+\textbf{Étudiantes :} & \textbf{Naima LAHZIL} - N°: 19\\
+ & \textbf{Sara HAMIDI} - N°: 17\\
+\textbf{Encadrant :} & \textbf{Pr. Oussama EL GANNOUR}\\
+\end{tabular}
+
 \vfill
-{\large Année universitaire 2026--2027\par}
-{\large Date de dépôt : \datedepot\par}
+{\itshape Année universitaire 2026-2027\par}
 \end{titlepage}
+
 
 % ================= RÉSUMÉ =================
 \section*{Résumé}
@@ -599,6 +615,7 @@ Trois pistes prolongent ce travail :
   \item tester la généralité des conclusions sur un \textbf{second jeu de données} (Elliptic2~\cite{bellei2024}) et sur des découpages corrigés~\cite{safar2026}.
 \end{enumerate}
 
+\newpage
 % ================= BIBLIOGRAPHIE =================
 \bibliographystyle{IEEEtran}
 \bibliography{references}

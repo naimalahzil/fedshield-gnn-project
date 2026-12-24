@@ -2,6 +2,7 @@
 % Structure : « Guide méthodologique de rédaction d'un mini-article scientifique » (ENSA Fès, 2026/2027)
 % Compilation : pdflatex article && bibtex article && pdflatex article && pdflatex article
 \documentclass[a4paper,conference]{IEEEtran}
+\IEEEoverridecommandlockouts % nécessaire pour que \thanks s'affiche en mode conférence
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -19,21 +20,36 @@
 
 \begin{document}
 
-\title{Coût et apport de cinq mécanismes de déploiement pour un GCN de détection de fraude sur le graphe Bitcoin Elliptic}
+\title{Coût et apport de cinq mécanismes de déploiement d'un GCN pour la fraude sur Elliptic\thanks{Travail encadré par Pr. Oussama EL GANNOUR.}}
 
-% À compléter par l'équipe (ne pas ajouter l'encadrant sans son accord)
+% ---------------------------------------------------------------
+% À compléter par l'équipe : adresses électroniques académiques
+\newcommand{\emailnaima}{[email académique]}
+\newcommand{\emailsara}{[email académique]}
+% ---------------------------------------------------------------
+% Mention de l'encadrant : simple note en bas de la 1re page (il n'est pas co-auteur,
+% conformément au guide). Pour la retirer, supprimer \thanks{...} dans \title ci-dessus.
 \author{
-\IEEEauthorblockN{Prénom NOM, Prénom NOM, Prénom NOM}
-\IEEEauthorblockA{École Nationale des Sciences Appliquées de Fès, Université Sidi Mohamed Ben Abdellah, Fès, Maroc\\
-\{prenom.nom\}@usmba.ac.ma}
+\IEEEauthorblockN{Naima LAHZIL}
+\IEEEauthorblockA{École Nationale des Sciences Appliquées de Fès\\
+Université Sidi Mohamed Ben Abdellah, Maroc\\
+Email : \emailnaima}
+\and
+\IEEEauthorblockN{Sara HAMIDI}
+\IEEEauthorblockA{École Nationale des Sciences Appliquées de Fès\\
+Université Sidi Mohamed Ben Abdellah, Maroc\\
+Email : \emailsara}
 }
 
+\pagestyle{plain}
 \maketitle
+\thispagestyle{plain}
 
 \begin{abstract}
 Les réseaux de neurones sur graphes (GNN) sont étudiés pour détecter les transactions illicites, mais un détecteur déployé doit aussi respecter la confidentialité entre banques, résister à un fraudeur adaptatif, rester stable dans le temps, fournir des scores fiables et rester léger. Nous mesurons ce que coûte et ce qu'apporte chacune de ces contraintes. Sur le graphe Bitcoin Elliptic, avec un découpage temporel et plusieurs graines, nous ajoutons successivement à un réseau convolutif sur graphe (GCN) l'apprentissage fédéré, l'entraînement adversarial, l'apprentissage continu avec EWC, la calibration de Platt et la quantification INT8, et nous comparons chaque étape au modèle précédent et à une forêt aléatoire. La forêt aléatoire reste le meilleur détecteur (PR-AUC 0,782 contre 0,511). La fédération est l'étape la plus coûteuse (PR-AUC 0,275), mais reste préférable à l'entraînement isolé (0,199). L'entraînement adversarial fait passer le rappel sous attaque de 0,134 à 0,304 pour une perte de PR-AUC de 0,011. Platt divise l'erreur de calibration de la classe illicite par 3,5, et l'INT8 divise la taille par 3,15 sans accélérer le modèle. Ces conclusions portent sur un seul jeu de données, dont les découpages sont discutés.
 \end{abstract}
 
+\renewcommand{\IEEEkeywordsname}{Mots-clés}
 \begin{IEEEkeywords}
 réseaux de neurones sur graphes, détection de fraude, apprentissage fédéré, robustesse adversariale, calibration, quantification
 \end{IEEEkeywords}
@@ -94,20 +110,20 @@ Elliptic compte 203\,769 transactions, 234\,355 arêtes, 165 variables (93 local
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.8cm, text width=1.15cm, fill=blue!5},
-  arr/.style={-{Latex[length=1.5mm]}, thick}]
-\node[box, fill=gray!10] (m0) {RF\\M0};
-\node[box, right=0.28cm of m0] (m1) {GCN\\M1};
-\node[box, right=0.28cm of m1] (m2) {Fédéré\\M2};
-\node[box, right=0.28cm of m2] (m3) {AT\\M3};
-\node[box, right=0.28cm of m3] (m4) {EWC\\M4};
-\node[box, below=0.45cm of m1] (m3b) {GCN + AT\\M3'};
-\node[box, right=0.28cm of m3b] (m5) {Platt\\M5};
-\node[box, right=0.28cm of m5] (m6) {INT8\\M6};
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.9cm, text width=1.5cm, fill=blue!5},
+  arr/.style={-{Latex[length=1.6mm]}, thick}]
+\node[box] (m1) {GCN\\M1};
+\node[box, right=0.38cm of m1] (m2) {Fédéré\\M2};
+\node[box, right=0.38cm of m2] (m3) {AT\\M3};
+\node[box, right=0.38cm of m3] (m4) {EWC\\M4};
+\node[box, below=0.55cm of m1] (m3b) {GCN + AT\\M3'};
+\node[box, right=0.38cm of m3b] (m5) {Platt\\M5};
+\node[box, right=0.38cm of m5] (m6) {INT8\\M6};
+\node[box, fill=gray!15, dashed, right=0.38cm of m6] (m0) {RF\\M0};
 \draw[arr] (m1)--(m2); \draw[arr] (m2)--(m3); \draw[arr] (m3)--(m4);
 \draw[arr] (m1)--(m3b); \draw[arr] (m3b)--(m5); \draw[arr] (m5)--(m6);
 \end{tikzpicture}
-\caption{Enchaînement des modèles : chaque flèche ajoute un mécanisme. M5 et M6 partent du modèle centralisé durci M3'. M0 est la baseline sans graphe.}
+\caption{Enchaînement des modèles : chaque flèche ajoute un mécanisme. M5 et M6 partent du modèle centralisé durci M3'. M0 (en pointillés) est la baseline sans graphe.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -197,7 +213,7 @@ Banque seule, Dirichlet & 0,199$\pm$0,016 & -- \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{03_robustesse.png}
-\caption{Rappel (gauche) et PR-AUC (droite) de la classe illicite en fonction de l'amplitude de l'attaque FGSM $\varepsilon$ (écarts-types, échelle logarithmique), pour les GCN centralisé et fédéré, avec et sans AT.}
+\caption{Rappel (haut) et PR-AUC (bas) de la classe illicite en fonction de l'amplitude de l'attaque FGSM $\varepsilon$ (écarts-types, échelle logarithmique), pour les GCN centralisé et fédéré, avec et sans AT.}
 \label{fig:robust}
 \end{figure}
 
@@ -208,8 +224,8 @@ Banque seule, Dirichlet & 0,199$\pm$0,016 & -- \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{05_fiabilite.png}
-\caption{Gauche : diagramme de fiabilité (fréquence observée d'illicites selon la probabilité prédite) du modèle brut, corrigé du prior, calibré par Platt et oracle. Droite : probabilités prédites pour les illicites du test.}
+\includegraphics[width=\columnwidth]{05_fiabilite_diagramme.png}
+\caption{Diagramme de fiabilité (fréquence observée d'illicites selon la probabilité prédite) du modèle brut, corrigé du prior, calibré par Platt et oracle.}
 \label{fig:fiab}
 \end{figure}
 
